@@ -31,6 +31,8 @@ class AuctionGuiListenerTest {
         listener.onClick(event);
         verify(event).setCancelled(true);
         verify(gui, never()).onClick(any());
+        // still handed to the menu, which may explain why nothing happened
+        verify(gui).onRefusedClick(event);
     }
     @Test void menuButtonsStillWorkWhenAnotherPluginCancelled() {
         InventoryClickEvent event = click(top, true);
@@ -42,5 +44,11 @@ class AuctionGuiListenerTest {
         listener.onClick(event);
         verify(event).setCancelled(true);
         verify(gui).onClick(event);
+        verify(gui, never()).onRefusedClick(any());
+    }
+    @Test void aMenuButtonAnotherPluginCancelledIsNotTreatedAsRefused() {
+        InventoryClickEvent event = click(top, true);
+        listener.onClick(event);
+        verify(gui, never()).onRefusedClick(any());
     }
 }

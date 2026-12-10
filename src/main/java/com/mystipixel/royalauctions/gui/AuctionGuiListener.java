@@ -29,6 +29,7 @@ public final class AuctionGuiListener implements Listener {
         // a deposit; each menu decides what to act on via isTopClick().
         event.setCancelled(true);
         if (refusedElsewhere && event.getClickedInventory() != event.getView().getTopInventory()) {
+            gui.onRefusedClick(event);
             return;
         }
         gui.onClick(event);

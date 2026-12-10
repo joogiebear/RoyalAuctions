@@ -387,6 +387,17 @@ public final class GuiManager {
             if (Players.isCurrent(player)) openCreate(player);
         });
     }
+    /**
+     * A create-screen deposit click another plugin already cancelled: nothing is taken, but an
+     * untradeable item gets the same message a normal click on it would.
+     */
+    public void explainRefusedCreateItem(Player player, ItemStack clicked) {
+        CreateSession s = createSessions.get(player.getUniqueId());
+        if (s == null || s.busy() || s.hasItem()) return;
+        if (clicked == null || clicked.isEmpty()) return;
+        if (config.isUntradeable(clicked)) messages.send(player, "sell.untradeable");
+    }
+
     public void removeCreateItem(Player player) {
         CreateSession s = createSessions.get(player.getUniqueId());
         if (s == null || s.busy() || s.collectionId() == null) return;

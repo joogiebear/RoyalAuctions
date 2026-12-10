@@ -177,4 +177,39 @@ class GuiManagerTest {
         q.manager().captureCreateItem(q.player(), 3, q.item());
         verify(q.service()).capture(eq(q.player()), eq(3), eq(q.item()), any());
     }
+
+    @SuppressWarnings("unchecked")
+    private CreateSession openCreate(QuickSell q) throws ReflectiveOperationException {
+        var field = GuiManager.class.getDeclaredField("createSessions");
+        field.setAccessible(true);
+        CreateSession session = new CreateSession(6, ListingType.BIN, AuctionCurrency.MONEY);
+        ((java.util.Map<UUID, CreateSession>) field.get(q.manager())).put(q.player().getUniqueId(), session);
+        return session;
+    }
+
+    // RoyalJoin cancels the click itself, so captureCreateItem never runs; the player still hears why
+    @Test void aRefusedCreateClickOnAnUntradeableItemExplainsWhy() throws ReflectiveOperationException {
+        QuickSell q = quickSellSetup();
+        openCreate(q);
+        when(q.config().isUntradeable(q.item())).thenReturn(true);
+        q.manager().explainRefusedCreateItem(q.player(), q.item());
+        verify(q.messages()).send(q.player(), "sell.untradeable");
+        verify(q.service(), never()).capture(any(), anyInt(), any(), any());
+    }
+
+    @Test void aRefusedCreateClickOnAnOrdinaryItemStaysSilent() throws ReflectiveOperationException {
+        QuickSell q = quickSellSetup();
+        openCreate(q);
+        when(q.config().isUntradeable(q.item())).thenReturn(false);
+        q.manager().explainRefusedCreateItem(q.player(), q.item());
+        verify(q.messages(), never()).send(any(org.bukkit.command.CommandSender.class), anyString());
+        verify(q.service(), never()).capture(any(), anyInt(), any(), any());
+    }
+
+    @Test void aRefusedClickWithNoCreateScreenOpenStaysSilent() {
+        QuickSell q = quickSellSetup();
+        when(q.config().isUntradeable(q.item())).thenReturn(true);
+        q.manager().explainRefusedCreateItem(q.player(), q.item());
+        verify(q.messages(), never()).send(any(org.bukkit.command.CommandSender.class), anyString());
+    }
 }
