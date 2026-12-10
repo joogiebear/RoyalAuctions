@@ -332,6 +332,10 @@ public final class GuiManager {
             messages.send(player, "sell.hand-empty");
             return;
         }
+        if (config.isUntradeable(held)) {
+            messages.send(player, "sell.untradeable");
+            return;
+        }
         UUID seller = player.getUniqueId();
         if (!quickSales.add(seller)) return;
         ItemStack item = held.clone();
@@ -374,6 +378,7 @@ public final class GuiManager {
     public void captureCreateItem(Player player, int slot, ItemStack expected) {
         CreateSession s = createSessions.get(player.getUniqueId());
         if (s == null || s.busy() || s.hasItem()) return;
+        if (config.isUntradeable(expected)) { messages.send(player, "sell.untradeable"); return; }
         s.busy(true);
         service.capture(player, slot, expected, id -> {
             s.busy(false);
