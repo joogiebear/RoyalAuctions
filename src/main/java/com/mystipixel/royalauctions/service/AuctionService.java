@@ -311,6 +311,8 @@ public final class AuctionService {
      */
     public void createListing(Player seller, UUID collection, ItemStack item, double price, ListingType type,
                               long duration, String currency, double feeMultiplier, Consumer<Boolean> completed) {
+        // callers outside this plugin may pass any value; keep it inside the configured mayor bounds
+        feeMultiplier = clampFeeMultiplier(feeMultiplier, config.feeMayorMin(), config.feeMayorMax());
         // Menus reach this too, not only /ah sell, so the permission is enforced here.
         if (!seller.hasPermission("royalauctions.sell")) {
             tell(seller, "general.no-permission"); completed.accept(false); return;
