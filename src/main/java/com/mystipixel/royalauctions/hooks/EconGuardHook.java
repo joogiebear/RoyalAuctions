@@ -25,6 +25,7 @@ public final class EconGuardHook {
     private final Method saleBridge;
     private final Logger logger;
     private final AtomicBoolean vetoFailureLogged = new AtomicBoolean();
+    private final AtomicBoolean purchaseFailureLogged = new AtomicBoolean();
 
     public EconGuardHook(Logger logger) {
         this.logger = logger;
@@ -101,7 +102,11 @@ public final class EconGuardHook {
         try {
             purchaseBridge.invoke(null, buyer, buyerName, seller, sellerName, SOURCE_AUCTION, paid,
                     List.of(item), describe(item, itemName));
-        } catch (Throwable ignored) {
+        } catch (Throwable failure) {
+            if (purchaseFailureLogged.compareAndSet(false, true)) {
+                logger.log(Level.WARNING, "EconGuard could not be told what a buyer received; sales are still"
+                        + " reported by their payout. Further failures are not logged.", failure);
+            }
         }
     }
 

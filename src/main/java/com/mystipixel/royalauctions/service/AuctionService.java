@@ -242,7 +242,7 @@ public final class AuctionService {
                 price, l.currency(), l.displayName(), l.isAuction()));
         if (money(l.currency())) {
             ItemStack item = null;
-            try { item = l.item(); } catch (RuntimeException | LinkageError unreadable) { /* reported without its worth */ }
+            try { item = l.item(); } catch (Throwable unreadable) { /* reported without its worth */ }
             econGuard.purchased(buyer, buyerName, l.sellerId(), l.sellerName(), price, item, l.displayName());
         }
     }
@@ -615,7 +615,7 @@ public final class AuctionService {
                     ItemStack sold = null;
                     try {
                         if (context.itemData() != null) sold = ItemSerialization.deserialize(ItemSerialization.fromBase64(context.itemData()));
-                    } catch (RuntimeException | LinkageError unreadable) { /* reported without its worth */ }
+                    } catch (Throwable unreadable) { /* reported without its worth */ }
                     econGuard.saleIncome(o.player(), o.playerName(), context.auction() ? "auction-sale" : "sale",
                             o.amount(), counterparty, counterpartyName, context.itemName(), sold);
                 }
