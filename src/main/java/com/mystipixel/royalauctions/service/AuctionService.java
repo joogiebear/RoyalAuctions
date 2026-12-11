@@ -240,6 +240,11 @@ public final class AuctionService {
     private void sold(Listing l, UUID buyer, String buyerName, double price) {
         Bukkit.getPluginManager().callEvent(new AuctionSoldEvent(l.id(), l.sellerId(), l.sellerName(), buyer, buyerName,
                 price, l.currency(), l.displayName(), l.isAuction()));
+        if (money(l.currency())) {
+            ItemStack item = null;
+            try { item = l.item(); } catch (RuntimeException | LinkageError unreadable) { /* reported without its worth */ }
+            econGuard.purchased(buyer, buyerName, l.sellerId(), l.sellerName(), price, item, l.displayName());
+        }
     }
     private static UUID settlementId(UUID listing) {
         return UUID.nameUUIDFromBytes(("settlement/" + listing).getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -604,8 +609,16 @@ public final class AuctionService {
                 boolean refund = "OUTBID".equals(o.note());
                 UUID counterparty = refund ? null : context.buyer();
                 String counterpartyName = counterparty == null ? null : Bukkit.getOfflinePlayer(counterparty).getName();
-                econGuard.report(o.player(), o.playerName(), refund ? "bid-refund" : context.auction() ? "auction-sale" : "sale",
-                        o.amount(), true, counterparty, counterpartyName, context.itemName());
+                if (refund) {
+                    econGuard.report(o.player(), o.playerName(), "bid-refund", o.amount(), true, null, null, context.itemName());
+                } else {
+                    ItemStack sold = null;
+                    try {
+                        if (context.itemData() != null) sold = ItemSerialization.deserialize(ItemSerialization.fromBase64(context.itemData()));
+                    } catch (RuntimeException | LinkageError unreadable) { /* reported without its worth */ }
+                    econGuard.saleIncome(o.player(), o.playerName(), context.auction() ? "auction-sale" : "sale",
+                            o.amount(), counterparty, counterpartyName, context.itemName(), sold);
+                }
             }
             then.accept(outcome);
         });
