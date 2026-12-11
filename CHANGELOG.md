@@ -1,3 +1,11 @@
+## 2026.50.3 - 2026-12-10
+
+### Features
+- report sales to EconGuard with the item sold (`32d0e7b`)
+
+### Fixes
+- an unreadable sold item never holds up a sale's report (`5c1db8e`)
+
 ## 2026.50.2 - 2026-12-10
 
 ### Features
