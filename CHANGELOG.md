@@ -1,3 +1,11 @@
+## 2026.50.4 - 2026-12-11
+
+### Features
+- let RoyalMayors perks change the listing fee (`ae4c7be`)
+
+### Fixes
+- clamp a fee multiplier passed in from outside (`90b3c80`)
+
 ## 2026.50.3 - 2026-12-10
 
 ### Features
