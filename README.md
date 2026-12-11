@@ -377,7 +377,9 @@ currencies:
   it wait; they are never paid in another currency.
 - Sorting by price keeps each currency's listings together: currencies by id, then price within each.
 - Unclaimed earnings, the collection button and join reminders show one total per currency.
-- EconGuard reports and its trade veto only cover money.
+- EconGuard reports and its trade veto only cover money. With an EconGuard that values items
+  (2026.50.4 or newer) each money sale is reported with its item, so a listing sold far below or far
+  above the item's worth is checked for the difference instead of the full price.
 - Existing installs keep their `gui/` files: copy the `currency` slot from the bundled `create.yml`
   (effect `ah_toggle_currency`). In `browse.yml`, `%price_formatted%` and `%starting_price_formatted%`
   are in the listing's currency, while `%price%` stays a bare number. In `messages.yml`,
