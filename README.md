@@ -21,6 +21,7 @@ Part of a suite with [RoyalBank](https://github.com/joogiebear/RoyalBank),
 - [Categories](#categories)
 - [Item tiers](#item-tiers)
 - [Confirmations](#confirmations)
+- [Mayor fee discounts](#mayor-fee-discounts)
 - [Currencies](#currencies)
 - [Storage](#storage)
 - [Reliability and recovery](#reliability-and-recovery)
@@ -37,7 +38,7 @@ Part of a suite with [RoyalBank](https://github.com/joogiebear/RoyalBank),
 |---|---|
 | **Server** | Paper 26.2 or newer (Java 25) |
 | **Required** | Vault **and an economy provider** (EssentialsX, CMI, an EcoBits currency with `vault: true`, …) |
-| **Optional** | eco suite, PlaceholderAPI, EconGuard, Citizens |
+| **Optional** | eco suite, PlaceholderAPI, EconGuard, Citizens, RoyalMayors |
 
 The eco suite is entirely optional. Without it you lose custom-item categorisation and the tier
 filter; everything else works, and the plugin never touches an eco class.
@@ -352,6 +353,15 @@ refunds are still paid at once, and turning the option off pays out whatever is 
 
 Existing installs keep their `gui/collection.yml`; copy the `earnings` slot from the bundled file to
 get the button (effect `ah_claim_earnings`, placeholder `%earnings%`).
+
+## Mayor fee discounts
+
+With RoyalMayors installed, a mayor perk can change a seller's listing fee. The percent part and
+`listings.fee.minimum` are both multiplied, so a halved fee also halves the minimum. The multiplier is
+kept within `listings.fee.mayor-multiplier-min` (default `0.25`) and `mayor-multiplier-max` (default
+`1.0`), and a fee that isn't zero never drops below 0.01 (or 1 in a currency without decimals). The
+confirm screen shows the discounted fee and confirming charges exactly that. Without RoyalMayors,
+fees are unchanged.
 
 ## Currencies
 
